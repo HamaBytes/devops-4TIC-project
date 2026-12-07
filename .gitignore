@@ -4,6 +4,7 @@
 
 # Build outputs (backend/.gitignore and frontend/.gitignore cover these too)
 **/target/
+.scannerwork/
 **/node_modules/
 **/dist/
 

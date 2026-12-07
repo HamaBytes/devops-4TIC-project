@@ -32,6 +32,15 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <!-- SonarQube (Atelier 6). The token is NEVER stored here:
+             Jenkins injects it via withSonarQubeEnv (SONAR_AUTH_TOKEN),
+             the pipeline passes it as -Dsonar.token=$SONAR_AUTH_TOKEN. -->
+        <sonar.projectKey>devops-4tic-project</sonar.projectKey>
+        <sonar.projectName>DevOps-AppGestionDesProjets</sonar.projectName>
+        <!-- Default local server; the Jenkins pipeline overrides it with
+             -Dsonar.host.url=$SONAR_HOST_URL (injected by withSonarQubeEnv) -->
+        <sonar.host.url>http://localhost:9000</sonar.host.url>
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
     <dependencies>
         <dependency>
@@ -128,6 +137,33 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- Coverage for SonarQube: prepare-agent during tests, xml report at verify -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.12</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- SonarQube scanner (Maven). Version 4.0.x is compatible with SonarQube 9.9 LTS -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>4.0.0.4121</version>
             </plugin>
         </plugins>
     </build>

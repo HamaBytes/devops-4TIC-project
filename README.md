@@ -45,9 +45,10 @@ npm run build
 ## CI / monitoring
 
 - **Jenkins:** configure the job to use the root `Jenkinsfile` from SCM
-  (script path `Jenkinsfile`). It runs `./mvnw -B clean test` in
-  `DevOps-AppGestionDesProjets/backend`, and builds the frontend when
-  `npm` is available on the agent.
+  (script path `Jenkinsfile`). Stages: backend tests (+ JaCoCo report),
+  SonarQube analysis (`mvn sonar:sonar`, token injected by Jenkins —
+  see `docs/atelier6-sonarqube.md`), Quality Gate check, packaging of
+  the backend jar, and frontend build when `npm` is available.
 - **Tools stack:** `docker compose up` starts SonarQube (:9000),
   Prometheus (:9090), Alertmanager (:9093) and Grafana (:3000,
   password via `GRAFANA_ADMIN_PASSWORD`, see `.env.example`).
