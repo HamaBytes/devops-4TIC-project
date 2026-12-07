@@ -1,0 +1,18 @@
+{
+  "collection": "ms_devops_stack_e9ad12ca",
+  "failed_files": [],
+  "indexed_chunks": 0,
+  "indexed_files": 0,
+  "last_completed_at": "2026-12-07T18:24:05.309492Z",
+  "last_started_at": "2026-12-07T18:24:01.096343Z",
+  "last_success_at": "2026-12-07T18:24:05.309492Z",
+  "milvus_uri": "~/.memsearch/milvus.db",
+  "operation": "index",
+  "paths": [
+    "/home/yerba7/development/devops-stack/.memsearch/memory"
+  ],
+  "schema_version": 1,
+  "status": "ok",
+  "total_files": 0,
+  "updated_at": "2026-12-07T18:24:05.309492Z"
+}

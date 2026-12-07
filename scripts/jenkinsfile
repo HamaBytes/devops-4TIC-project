@@ -1,0 +1,29 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Clonage') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Alaa-Rami/DevOps-AppGestionDesProjets'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                dir('backend') {
+                    sh 'mvn -B clean test'
+                }
+            }
+        }
+
+        stage('Push') {
+
+            steps {
+                echo 'Tests completed successfully!'
+            }
+
+        }
+    }
+}

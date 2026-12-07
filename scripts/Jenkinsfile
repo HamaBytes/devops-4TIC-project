@@ -1,0 +1,105 @@
+// Jenkins pipeline: verify Git, Java and Maven are installed and correct.
+// Usage: create a Pipeline job in Jenkins and point it to this Jenkinsfile,
+// or paste this content directly in the job configuration (Pipeline script).
+// The pipeline FAILS if a tool is missing or if the Java major version
+// does not match EXPECTED_JAVA (change it in "Build with Parameters").
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'EXPECTED_JAVA', defaultValue: '21',
+               description: 'Expected Java major version (e.g. 17, 21). Leave empty to accept any version.')
+    }
+
+    environment {
+        EXPECTED_JAVA = "${params.EXPECTED_JAVA}"
+    }
+
+    stages {
+        stage('Check Git') {
+            steps {
+                sh '''
+                    set +e
+                    if ! command -v git >/dev/null 2>&1; then
+                        echo "[FAIL] git not found in PATH"
+                        exit 1
+                    fi
+                    echo "[OK] git: $(command -v git)"
+                    git --version
+                '''
+            }
+        }
+
+        stage('Check Java') {
+            steps {
+                sh '''
+                    set +e
+                    if ! command -v java >/dev/null 2>&1; then
+                        echo "[FAIL] java not found in PATH"
+                        exit 1
+                    fi
+                    echo "[OK] java: $(command -v java)"
+
+                    JAVA_RAW=$(java -version 2>&1 | head -n 1)
+                    echo "java -version: $JAVA_RAW"
+
+                    # Extract major version (handles "21.0.x" and legacy "1.8.0")
+                    JAVA_MAJOR=$(echo "$JAVA_RAW" | sed -E 's/.*version "([0-9]+).*/\\1/')
+                    if [ "$JAVA_MAJOR" = "1" ]; then
+                        JAVA_MAJOR=$(echo "$JAVA_RAW" | sed -E 's/.*version "1\\.([0-9]+).*/\\1/')
+                    fi
+                    echo "Java major version: $JAVA_MAJOR"
+
+                    if [ -n "$EXPECTED_JAVA" ] && [ "$JAVA_MAJOR" != "$EXPECTED_JAVA" ]; then
+                        echo "[FAIL] Expected Java $EXPECTED_JAVA but found Java $JAVA_MAJOR"
+                        exit 1
+                    fi
+                    echo "[OK] Java version is correct"
+
+                    if [ -z "$JAVA_HOME" ]; then
+                        echo "[WARN] JAVA_HOME is not set - some Jenkins/Maven plugins need it"
+                    else
+                        echo "[OK] JAVA_HOME=$JAVA_HOME"
+                    fi
+                '''
+            }
+        }
+
+        stage('Check Maven') {
+            steps {
+                sh '''
+                    set +e
+                    if ! command -v mvn >/dev/null 2>&1; then
+                        echo "[FAIL] mvn not found in PATH"
+                        exit 1
+                    fi
+                    echo "[OK] mvn: $(command -v mvn)"
+                    mvn -version || exit 1
+                    echo "[OK] Maven is working"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "SUCCESS: Git, Java and Maven are all installed and correct."
+        }
+        failure {
+            echo "FAILURE: one or more tools are missing or have the wrong version. Check the stage above."
+        }
+    }
+}
+pipeline {
+    agent any
+    stage('clonage') {
+        sh 'git clone https://github.com/Alaa-Rami/DevOps-AppGestionDesProjets'
+        sh 'cd     DevOps-AppGestionDesProjets/backend'
+    }
+    stage('test') {
+
+    sh 'mvn -B clean test'
+
+    }
+}
+
