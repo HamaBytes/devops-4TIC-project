@@ -1,15 +1,16 @@
 #!/bin/bash
 # Standalone check: is Git / Java / Maven installed and correct?
 # Usage:
-#   ./scripts/check-tools.sh           # expects Java 21 by default
-#   ./scripts/check-tools.sh 17        # expect Java 17 instead
+#   ./scripts/check-tools.sh           # requires Java >= 17 (project java.version)
+#   ./scripts/check-tools.sh 21        # require Java >= 21 instead
+#   ./scripts/check-tools.sh ""        # accept any Java version
 # Exit code 0 = everything OK, 1 = something is wrong.
 
-EXPECTED_JAVA="${1:-21}"
+MIN_JAVA="${1-17}"
 FAILURES=0
 
 echo "=== Checking system tools ==="
-echo "Expected Java major version: ${EXPECTED_JAVA:-any}"
+echo "Minimum Java major version: ${MIN_JAVA:-any}"
 echo
 
 # ---------- Git ----------
@@ -35,8 +36,16 @@ if command -v java >/dev/null 2>&1; then
         JAVA_MAJOR=$(echo "$JAVA_RAW" | sed -E 's/.*version "1\.([0-9]+).*/\1/')
     fi
 
-    if [ -n "$EXPECTED_JAVA" ] && [ "$JAVA_MAJOR" != "$EXPECTED_JAVA" ]; then
-        echo "[FAIL] Expected Java $EXPECTED_JAVA but found Java $JAVA_MAJOR"
+    case "$JAVA_MAJOR" in
+        ''|*[!0-9]*)
+            echo "[FAIL] Could not parse Java major version from: $JAVA_RAW"
+            FAILURES=$((FAILURES + 1))
+            JAVA_MAJOR=0
+            ;;
+    esac
+
+    if [ -n "$MIN_JAVA" ] && [ "$JAVA_MAJOR" -lt "$MIN_JAVA" ]; then
+        echo "[FAIL] Expected Java >= $MIN_JAVA but found Java $JAVA_MAJOR"
         FAILURES=$((FAILURES + 1))
     else
         echo "[OK]   Java major version: $JAVA_MAJOR"
