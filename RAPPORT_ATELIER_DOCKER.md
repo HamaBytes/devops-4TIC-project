@@ -163,13 +163,14 @@ docker push <dockerhub-username>/devops-backend:1.0
 docker push <dockerhub-username>/devops-backend:latest
 ```
 
-> ⏳ **En attente de la connexion Docker Hub** (`docker login` interactif
-> sur la machine + nom d'utilisateur à confirmer). Dès le push effectué,
-> ajouter ici :
+> ✅ **Push effectué le 07/12/2026 à 21:51 (CET)** : dépôt
+> [`hamabytes/devops-backend`](https://hub.docker.com/r/hamabytes/devops-backend),
+> tags `latest` et `1.0` (amd64, statut `active`, vérifié via l'API Docker Hub).
+> Reste à ajouter la capture du compte :
 >
 > ![Docker Hub](preuves-docker/05-dockerhub-compte.png)
 >
-> *Capture du compte Docker Hub : dépôt `<dockerhub-username>/devops-backend`,
+> *Capture du compte Docker Hub : dépôt `hamabytes/devops-backend`,
 > tags `1.0` et `latest`.*
 
 ## 8. Intégration dans le pipeline Jenkins
@@ -200,11 +201,12 @@ par `git diff` : l'ajout est purement additif.
 3. *Build Now* : les stages Docker s'exécutent après `Package`/
    `Frontend Build`.
 
-> ⚠️ Le push Jenkins n'a **pas** encore pu être exécuté ici : il manque le
-> credential `dockerhub-credentials` dans Jenkins et la connexion Docker
-> Hub locale (§7). Le `Jenkinsfile` est prêt et syntaxiquement aligné sur
-> les stages existants ; le premier build après configuration validera
-> de bout en bout.
+> ⚠️ Le push **via Jenkins** n'a **pas** encore été exécuté : le credential
+> `dockerhub-credentials` est bien créé dans Jenkins (vérifié), mais le
+> premier build avec les stages Docker n'a pas encore été lancé (il faut
+> d'abord déclarer le serveur SonarQube dans Jenkins, cf. atelier 6).
+> Le push manuel (§7) est déjà effectué ; le premier build Jenkins
+> validera les stages `Docker Build`/`Docker Push` de bout en bout.
 
 ## 9. Commandes Docker manipulées dans l'atelier
 
