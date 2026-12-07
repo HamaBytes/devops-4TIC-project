@@ -18,4 +18,7 @@ scrape_configs:
   - job_name: spring-boot-app
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: ["host.docker.internal:8081"]
+      # Spring Boot app defaults to port 8080 (SERVER_PORT) and exposes
+      # /actuator/prometheus via spring-boot-starter-actuator +
+      # micrometer-registry-prometheus (see backend pom.xml/application.properties).
+      - targets: ["host.docker.internal:8080"]

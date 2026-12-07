@@ -35,6 +35,9 @@ services:
     container_name: grafana
     restart: unless-stopped
     ports: ["3000:3000"]
+    environment:
+      # Override outside local dev: GRAFANA_ADMIN_PASSWORD=... docker compose up
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-admin}"
     volumes:
       - grafana_data:/var/lib/grafana
     depends_on: [prometheus]
