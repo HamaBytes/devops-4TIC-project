@@ -11,6 +11,12 @@
 //     (or your Jenkins URL) so waitForQualityGate can return.
 // Node.js/npm is optional: the frontend stage is skipped with a
 // warning when npm is not available on the agent.
+// Docker (atelier Docker): the 'Docker Build' stage is skipped with a
+// warning when docker is absent on the agent; 'Docker Push' expects a
+// Jenkins credential of type "Username with password" with ID
+// 'dockerhub-credentials' (password = Docker Hub access token, never
+// the account password, never hard-coded here). The image is pushed as
+// <dockerhub-username>/devops-backend.
 pipeline {
     agent any
 
@@ -79,14 +85,54 @@ pipeline {
                 }
             }
         }
+
+        // Build the production image from the backend multi-stage Dockerfile
+        // (stage 1: Maven package, stage 2: JRE runtime). The jar is rebuilt
+        // inside the image; tests already ran in 'Backend Tests'.
+        stage('Docker Build') {
+            steps {
+                script {
+                    if (sh(script: 'command -v docker >/dev/null 2>&1', returnStatus: true) == 0) {
+                        sh 'docker build -t devops-backend:latest -t devops-backend:$BUILD_NUMBER DevOps-AppGestionDesProjets/backend'
+                        sh 'docker images devops-backend'
+                    } else {
+                        echo 'WARNING: docker not found on this agent, skipping image build. Install Docker on the agent to enable this stage.'
+                    }
+                }
+            }
+        }
+
+        // Tag + push to Docker Hub as <dockerhub-username>/devops-backend.
+        // Login uses --password-stdin so the token never appears in the
+        // build log or in a process argument list.
+        stage('Docker Push') {
+            steps {
+                script {
+                    if (sh(script: 'command -v docker >/dev/null 2>&1', returnStatus: true) == 0) {
+                        withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                            sh '''
+                                echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
+                                docker tag devops-backend:latest "$DH_USER/devops-backend:latest"
+                                docker tag devops-backend:latest "$DH_USER/devops-backend:$BUILD_NUMBER"
+                                docker push "$DH_USER/devops-backend:latest"
+                                docker push "$DH_USER/devops-backend:$BUILD_NUMBER"
+                                docker logout
+                            '''
+                        }
+                    } else {
+                        echo 'WARNING: docker not found on this agent, skipping image push.'
+                    }
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'SUCCESS: tests passed, SonarQube Quality Gate OK, package built (frontend built if Node.js was available).'
+            echo 'SUCCESS: tests passed, SonarQube Quality Gate OK, package built (frontend built if Node.js was available, Docker image built/pushed if Docker was available and dockerhub-credentials configured).'
         }
         failure {
-            echo 'FAILURE: check the stage above for details (Quality Gate stage failure = SonarQube gate not OK, Package was skipped).'
+            echo 'FAILURE: check the stage above for details (Quality Gate stage failure = SonarQube gate not OK, downstream stages were skipped).'
         }
     }
 }

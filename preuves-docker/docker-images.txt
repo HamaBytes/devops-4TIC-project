@@ -1,0 +1,8 @@
+$ docker images | grep -E "devops-backend|mysql"
+REPOSITORY:TAG                    IMAGE ID       SIZE
+devops-backend:1.0                4f1a519c7165   536MB
+devops-backend:latest             4f1a519c7165   536MB
+mysql:8.4                         dda33f32f0a2   1.1GB
+
+$ curl -s http://localhost:8081/actuator/health
+{"groups":["liveness","readiness"],"status":"UP"}

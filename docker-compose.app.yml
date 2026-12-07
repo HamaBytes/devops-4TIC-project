@@ -1,0 +1,59 @@
+# Application stack: Spring Boot backend (built from its Dockerfile) + MySQL.
+# Separate from docker-compose.yml (SonarQube/Prometheus/Grafana tools stack).
+#
+# Usage:
+#   docker compose -f docker-compose.app.yml up -d --build
+#   docker compose -f docker-compose.app.yml ps
+#   docker compose -f docker-compose.app.yml logs -f backend
+#   docker compose -f docker-compose.app.yml down        # (-v to also drop the DB volume)
+#
+# The ${VAR:-default} values below are LOCAL DEVELOPMENT defaults only;
+# override MYSQL_ROOT_PASSWORD / SPRING_DATASOURCE_PASSWORD outside local dev.
+#
+# Host ports: on this machine 3306 and 8080 are already taken by other local
+# services, so the host side defaults to 3307/8081 (override with
+# MYSQL_HOST_PORT / BACKEND_HOST_PORT). Inter-container traffic is unchanged:
+# the backend still reaches MySQL at mysql:3306 on the compose network.
+name: devops-app
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: devops-mysql
+    restart: unless-stopped
+    ports: ["${MYSQL_HOST_PORT:-3307}:3306"]
+    environment:
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-test_db}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-root}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./DevOps-AppGestionDesProjets/backend
+      dockerfile: Dockerfile
+    image: devops-backend:1.0
+    container_name: devops-backend
+    restart: unless-stopped
+    ports: ["${BACKEND_HOST_PORT:-8081}:8080"]
+    environment:
+      # "mysql" is the compose service name: Docker's embedded DNS resolves it
+      # to the MySQL container on the compose network.
+      # allowPublicKeyRetrieval=true: required by mysql-connector-j with
+      # MySQL 8.4's default caching_sha2_password auth over a plain (non-TLS)
+      # local connection, otherwise: "Public Key Retrieval is not allowed".
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-test_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: "${SPRING_DATASOURCE_USERNAME:-root}"
+      SPRING_DATASOURCE_PASSWORD: "${SPRING_DATASOURCE_PASSWORD:-root}"
+      SERVER_PORT: "8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

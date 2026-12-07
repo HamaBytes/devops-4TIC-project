@@ -1,0 +1,22 @@
+$ # CREATE — POST /entreprise/add
+{"id":1,"nom":"ESPRIT","adresse":"Tunis, Tunisie"}
+$ # CREATE — POST /projet/add
+{"id":1,"sujet":"Gestion des projets DevOps"}
+$ # CREATE — POST /equipe/add
+{"id":1,"nom":"4TIC1","specialite":"DevOps/Cloud","entreprise":null}
+$ # UPDATE (relations) — PUT /equipe/assign-entreprise/1/1 et /assign-projet/1/1
+{"id":1,"nom":"4TIC1","specialite":"DevOps/Cloud","entreprise":{"id":1,"nom":"ESPRIT","adresse":"Tunis, Tunisie"}}
+{"id":1,"nom":"4TIC1","specialite":"DevOps/Cloud","entreprise":{"id":1,"nom":"ESPRIT","adresse":"Tunis, Tunisie"}}
+$ # UPDATE — PUT /entreprise/update
+{"id":1,"nom":"ESPRIT - DevOps 4TIC","adresse":"Ariana, Tunisie"}
+$ # READ — GET /entreprise/all
+[{"id":1,"nom":"ESPRIT - DevOps 4TIC","adresse":"Ariana, Tunisie"}]
+$ # READ — GET /equipe/all
+[{"id":1,"nom":"4TIC1","specialite":"DevOps/Cloud","entreprise":{"id":1,"nom":"ESPRIT - DevOps 4TIC","adresse":"Ariana, Tunisie"}}]
+$ # READ — GET /projet/all
+[{"id":1,"sujet":"Gestion des projets DevOps"}]
+$ # DELETE — creation puis suppression d une entreprise temporaire
+{"id":2,"nom":"TEMP-SUPPRIMER","adresse":"-"}
+HTTP 200
+$ # READ apres DELETE — GET /entreprise/all
+[{"id":1,"nom":"ESPRIT - DevOps 4TIC","adresse":"Ariana, Tunisie"}]

@@ -1,0 +1,14 @@
+$ docker exec devops-mysql mysql -uroot -p**** test_db -e "SHOW TABLES;"
+Tables_in_test_db
+entreprises
+equipes
+equipes_projets
+projets
+projets_detailles
+$ docker exec devops-mysql mysql -uroot -p**** test_db -e "SELECT * FROM entreprises; SELECT * FROM equipes; SELECT * FROM projets;"
+id	adresse	nom
+1	Ariana, Tunisie	ESPRIT - DevOps 4TIC
+id	nom	specialite	entreprise_id
+1	4TIC1	DevOps/Cloud	1
+id	sujet
+1	Gestion des projets DevOps
