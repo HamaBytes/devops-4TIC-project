@@ -1,0 +1,13 @@
+$ grep stages '/var/lib/jenkins/jobs/Devops pipeline/builds/6/log'
+Obtained Jenkinsfile from git https://github.com/HamaBytes/devops-4TIC-project
+Running on Jenkins (built-in node) in /var/lib/jenkins/workspace/Devops pipeline
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] { (Checkout)
+[Pipeline] { (Backend Build & Test)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.570 s -- in tn.esprit.backend.BackendApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[Pipeline] { (Frontend Build)
+[Pipeline] { (Declarative: Post Actions)
+SUCCESS: backend built and tested (frontend built if Node.js was available).
+Finished: SUCCESS

@@ -153,25 +153,36 @@ conteneur MySQL (`devops-mysql`), via le réseau Compose.
 
 ## 7. Push de l'image sur Docker Hub
 
-Compte Docker Hub créé, puis depuis la machine :
+Compte Docker Hub **`hamabytes`** créé, connexion CLI puis tag/push
+depuis la machine (mot de passe/token saisi localement, jamais dans le
+chat ni dans les logs) :
 
 ```bash
-docker login -u <dockerhub-username>            # mot de passe saisi localement, jamais dans le chat/les logs
-docker tag devops-backend:1.0 <dockerhub-username>/devops-backend:1.0
-docker tag devops-backend:1.0 <dockerhub-username>/devops-backend:latest
-docker push <dockerhub-username>/devops-backend:1.0
-docker push <dockerhub-username>/devops-backend:latest
+docker login -u hamabytes
+docker tag devops-backend:1.0 hamabytes/devops-backend:1.0
+docker tag devops-backend:1.0 hamabytes/devops-backend:latest
+docker push hamabytes/devops-backend:1.0
+docker push hamabytes/devops-backend:latest
 ```
 
-> ✅ **Push effectué le 07/12/2026 à 21:51 (CET)** : dépôt
+> ✅ **Push effectué le 07/12/2026 à 21:51 (CET)** : dépôt public
 > [`hamabytes/devops-backend`](https://hub.docker.com/r/hamabytes/devops-backend),
-> tags `latest` et `1.0` (amd64, statut `active`, vérifié via l'API Docker Hub).
-> Reste à ajouter la capture du compte :
+> tags `1.0` et `latest`, digest commun
+> `sha256:4f1a519c7165…c3e16` (manifest 856 o, image ~161 MB compressée),
+> revérifié via l'API Docker Hub le 08/12/2026.
+>
+> ### Capture 5 — push de l'image sur Docker Hub
+>
+> ![docker push Docker Hub](preuves-docker/05-dockerhub-push.png)
+>
+> ### Capture 6 — dépôt sur Docker Hub (onglet Tags)
 >
 > ![Docker Hub](preuves-docker/05-dockerhub-compte.png)
 >
-> *Capture du compte Docker Hub : dépôt `hamabytes/devops-backend`,
-> tags `1.0` et `latest`.*
+> *Page Docker Hub (capturée le 08/12/2026) : dépôt
+> `hamabytes/devops-backend`, tags `1.0` et `latest`, même digest
+> linux/amd64 `315908c424df` (le digest `4f1a519c…` ci-dessus est celui
+> de l'index multi-plateforme), 153.76 MB compressés.*
 
 ## 8. Intégration dans le pipeline Jenkins
 
@@ -203,8 +214,11 @@ par `git diff` : l'ajout est purement additif.
 
 > ⚠️ Le push **via Jenkins** n'a **pas** encore été exécuté : le credential
 > `dockerhub-credentials` est bien créé dans Jenkins (vérifié), mais le
-> premier build avec les stages Docker n'a pas encore été lancé (il faut
-> d'abord déclarer le serveur SonarQube dans Jenkins, cf. atelier 6).
+> premier build avec les stages Docker a été tenté le 08/12 (build #7) :
+> le serveur SonarQube est bien déclaré dans Jenkins, mais l'analyse a
+> échoué (`Not authorized`, token Jenkins invalide — un nouveau token a
+> été généré le 08/12, reste à le coller dans le credential Jenkins puis
+> relancer le build ; cf. `RAPPORT_JENKINS.md` §5).
 > Le push manuel (§7) est déjà effectué ; le premier build Jenkins
 > validera les stages `Docker Build`/`Docker Push` de bout en bout.
 
@@ -248,7 +262,7 @@ docker login
 |---|---|
 | `DevOps-AppGestionDesProjets/backend/Dockerfile` | Image du back (multi-stage Maven → JRE 17) |
 | `docker-compose.app.yml` | Services `backend` + `mysql` (healthcheck, volume, réseau) |
-| `preuves-docker/` | Captures PNG + `.txt` : `docker ps`, tables MySQL, CRUD, images (+ Docker Hub après push) |
+| `preuves-docker/` | Captures PNG + `.txt` : `docker ps`, tables MySQL, CRUD, images, push Docker Hub, page du dépôt Docker Hub |
 | `Jenkinsfile` | Stages `Docker Build` / `Docker Push` ajoutés au pipeline (credential `dockerhub-credentials`) |
 | `README.md`, `.env.example` | Sections/commandes de l'atelier documentées |
 | `RAPPORT_ATELIER_DOCKER.md` | Ce rapport |

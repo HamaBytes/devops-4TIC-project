@@ -1,0 +1,24 @@
+$ ls /var/lib/jenkins/jobs/'Devops pipeline'/builds/
+1  2  3  4  5  6  7  permalinks
+$ cat /var/lib/jenkins/jobs/'Devops pipeline'/nextBuildNumber
+8
+$ # job config: Pipeline script from SCM
+url:        https://github.com/HamaBytes/devops-4TIC-project
+branch:     */home
+scriptPath: Jenkinsfile
+
+$ # resultats (build.xml : result + duration en ms)
+build 1 | 07/12/2026 20:17:05 | FAILURE | 15.7 s
+build 2 | 07/12/2026 20:17:29 | FAILURE |  1.9 s
+build 3 | 07/12/2026 20:19:30 | FAILURE |  0.9 s
+build 4 | 07/12/2026 20:21:28 | FAILURE |  0.7 s
+build 5 | 07/12/2026 20:50:20 | FAILURE |  2.7 s
+build 6 | 07/12/2026 20:52:28 | SUCCESS | 159.6 s (2m40s)
+build 7 | 08/12/2026 10:29:55 | FAILURE | 105.1 s
+
+$ # causes des echecs 1-5 (dernieres lignes des logs)
+builds 1, 2, 5 : ERROR: Unable to find Jenkinsfile from git https://github.com/HamaBytes/devops-4TIC-project
+builds 3, 4   : ERROR: Unable to find DevOps-AppGestionDesProjets/backend/jenkinsfile from git ...
+build 6       : Finished: SUCCESS
+build 7       : SonarQube Analysis -> Not authorized (token Jenkins invalide)
+                Backend Tests OK (1 test, JaCoCo), stages aval skippees

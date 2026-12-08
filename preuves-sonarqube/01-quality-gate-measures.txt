@@ -1,0 +1,20 @@
+$ curl -s http://localhost:9000/api/system/status
+{"version":"9.9.8.100196","status":"UP"}
+
+$ curl -s 'http://localhost:9000/api/qualitygates/project_status?projectKey=devops-4tic-project'
+{"projectStatus":{"status":"OK","caycStatus":"compliant"}}
+
+$ # mesures du projet (API SonarQube, projet devops-4tic-project)
+ncloc                    = 636
+bugs                     = 3
+vulnerabilities          = 0
+code_smells              = 1
+coverage                 = 1.4 %
+duplicated_lines_density = 0.0 %
+sqale_index (dette)      = 10 min
+reliability_rating       = 3.0  (C)
+security_rating          = 1.0  (A)
+tests                    = 1
+
+$ # derniere analyse
+2026-12-07T20:32:54+0000  (21:32 CET)  analyse AaJSNdvsyhov...

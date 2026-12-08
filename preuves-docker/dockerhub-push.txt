@@ -1,0 +1,28 @@
+$ docker tag devops-backend:1.0 hamabytes/devops-backend:1.0
+$ docker tag devops-backend:1.0 hamabytes/devops-backend:latest
+$ docker push hamabytes/devops-backend:1.0
+The push refers to repository [docker.io/hamabytes/devops-backend]
+061e132f6062: Layer already exists
+07873f573b71: Layer already exists
+44136fa355b3: Already exists
+a8ea8767f35c: Already exists
+c2d34507a29a: Layer already exists
+64ead124f30b: Layer already exists
+469d6a4aaa4e: Layer already exists
+4072d80f1a35: Layer already exists
+e158f70871eb: Layer already exists
+7bfa345c7158: Layer already exists
+1.0: digest: sha256:4f1a519c71651a9f88e4a85a645ff4e740b7f79e81726d0bba911971e08c3e16 size: 856
+$ docker push hamabytes/devops-backend:latest
+The push refers to repository [docker.io/hamabytes/devops-backend]
+44136fa355b3: Already exists
+07873f573b71: Layer already exists
+061e132f6062: Layer already exists
+a8ea8767f35c: Already exists
+64ead124f30b: Layer already exists
+c2d34507a29a: Layer already exists
+469d6a4aaa4e: Layer already exists
+4072d80f1a35: Layer already exists
+7bfa345c7158: Layer already exists
+e158f70871eb: Layer already exists
+latest: digest: sha256:4f1a519c71651a9f88e4a85a645ff4e740b7f79e81726d0bba911971e08c3e16 size: 856

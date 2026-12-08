@@ -1,0 +1,11 @@
+$ curl -s 'http://localhost:9000/api/issues/search?componentKeys=devops-4tic-project&resolved=false'
+total: 4
+
+MAJOR   BUG        java:S2259  EquipeServiceImpl.java:57
+        A NullPointerException could be thrown; "equipe" is nullable here.
+MAJOR   BUG        java:S2259  EquipeServiceImpl.java:65
+        A NullPointerException could be thrown; "equipe" is nullable here.
+MAJOR   BUG        java:S2259  ProjetDetailleServiceImpl.java:54
+        A NullPointerException could be thrown; "projetDetaille" is nullable here.
+BLOCKER CODE_SMELL java:S2699  BackendApplicationTests.java:10
+        Add at least one assertion to this test case.

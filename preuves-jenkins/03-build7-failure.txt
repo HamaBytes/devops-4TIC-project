@@ -1,0 +1,21 @@
+$ grep -E 'stage|Tests run|Not authorized|skipped|Finished' builds/7/log  (extraits)
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] { (Checkout)
+[Pipeline] { (Backend Tests)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.45 s -- in tn.esprit.backend.BackendApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[Pipeline] { (SonarQube Analysis)
+Injection des variables d'environnement SonarQube en utilisant la configuration: SonarQube
+[ERROR] Failed to execute goal org.sonarsource.scanner.maven:sonar-maven-plugin:4.0.0.4121:sonar (default-cli) on project backend: Not authorized. Please check the properties sonar.login and sonar.password. -> [Help 1]
+[Pipeline] { (Quality Gate)
+Stage "Quality Gate" skipped due to earlier failure(s)
+[Pipeline] { (Package)
+Stage "Package" skipped due to earlier failure(s)
+[Pipeline] { (Frontend Build)
+Stage "Frontend Build" skipped due to earlier failure(s)
+[Pipeline] { (Docker Build)
+Stage "Docker Build" skipped due to earlier failure(s)
+[Pipeline] { (Docker Push)
+Stage "Docker Push" skipped due to earlier failure(s)
+[Pipeline] { (Declarative: Post Actions)
+Finished: FAILURE
