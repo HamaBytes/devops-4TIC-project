@@ -9,7 +9,7 @@ pipeline Jenkins du dépôt.
 
 Les captures ci-dessous sont les **sorties réelles des commandes**,
 régénérées en images PNG. Les fichiers texte correspondants sont conservés
-dans `preuves-docker/` à côté des PNG.
+dans `../preuves/docker/` à côté des PNG.
 
 ---
 
@@ -100,7 +100,7 @@ docker compose -f docker-compose.app.yml up -d --build
 
 ### Capture 1 — serveurs opérationnels (`docker ps`)
 
-![docker ps](preuves-docker/01-docker-ps.png)
+![docker ps](../preuves/docker/01-docker-ps.png)
 
 Les deux conteneurs sont `Up` : `devops-backend` (`devops-backend:1.0`)
 et `devops-mysql` (`mysql:8.4`, `(healthy)`).
@@ -120,7 +120,7 @@ Puis un cycle CRUD complet sur les API REST (`/entreprise`, `/projet`,
 
 ### Capture 2 — test CRUD via l'API
 
-![CRUD API](preuves-docker/03-crud-api.png)
+![CRUD API](../preuves/docker/03-crud-api.png)
 
 Points vérifiés : `POST /entreprise/add`, `POST /projet/add`,
 `POST /equipe/add`, `PUT /equipe/assign-entreprise/1/1`,
@@ -138,7 +138,7 @@ docker exec -e MYSQL_PWD=root devops-mysql mysql -uroot test_db \
 
 ### Capture 3 — tables et données dans MySQL
 
-![MySQL tables](preuves-docker/02-mysql-tables.png)
+![MySQL tables](../preuves/docker/02-mysql-tables.png)
 
 Les 5 tables créées par Hibernate (`entreprises`, `equipes`,
 `equipes_projets`, `projets`, `projets_detailles`) existent, et les lignes
@@ -149,7 +149,7 @@ conteneur MySQL (`devops-mysql`), via le réseau Compose.
 
 ### Capture 4 — images présentes localement
 
-![docker images](preuves-docker/04-docker-images.png)
+![docker images](../preuves/docker/04-docker-images.png)
 
 ## 7. Push de l'image sur Docker Hub
 
@@ -173,11 +173,11 @@ docker push hamabytes/devops-backend:latest
 >
 > ### Capture 5 — push de l'image sur Docker Hub
 >
-> ![docker push Docker Hub](preuves-docker/05-dockerhub-push.png)
+> ![docker push Docker Hub](../preuves/docker/05-dockerhub-push.png)
 >
 > ### Capture 6 — dépôt sur Docker Hub (onglet Tags)
 >
-> ![Docker Hub](preuves-docker/05-dockerhub-compte.png)
+> ![Docker Hub](../preuves/docker/05-dockerhub-compte.png)
 >
 > *Page Docker Hub (capturée le 08/12/2026) : dépôt
 > `hamabytes/devops-backend`, tags `1.0` et `latest`, même digest
@@ -262,7 +262,7 @@ docker login
 |---|---|
 | `DevOps-AppGestionDesProjets/backend/Dockerfile` | Image du back (multi-stage Maven → JRE 17) |
 | `docker-compose.app.yml` | Services `backend` + `mysql` (healthcheck, volume, réseau) |
-| `preuves-docker/` | Captures PNG + `.txt` : `docker ps`, tables MySQL, CRUD, images, push Docker Hub, page du dépôt Docker Hub |
+| `../preuves/docker/` | Captures PNG + `.txt` : `docker ps`, tables MySQL, CRUD, images, push Docker Hub, page du dépôt Docker Hub |
 | `Jenkinsfile` | Stages `Docker Build` / `Docker Push` ajoutés au pipeline (credential `dockerhub-credentials`) |
 | `README.md`, `.env.example` | Sections/commandes de l'atelier documentées |
 | `RAPPORT_ATELIER_DOCKER.md` | Ce rapport |

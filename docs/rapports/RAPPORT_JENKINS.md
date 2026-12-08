@@ -4,7 +4,7 @@ Local Jenkins (http://localhost:8080, systemd service) running the
 Pipeline-from-SCM job for this repository. Data below is taken from the
 job's own on-disk build records (`/var/lib/jenkins/jobs/Devops pipeline/`)
 on 08/12/2026 — the same information as the Jenkins UI build history.
-Captures are in `preuves-jenkins/` (PNG + text).
+Captures are in `../preuves/jenkins/` (PNG + text).
 
 ## 1. Job configuration
 
@@ -22,7 +22,7 @@ Captures are in `preuves-jenkins/` (PNG + text).
 
 ### Capture 1 — builds history
 
-![Jenkins builds history](preuves-jenkins/01-builds-history.png)
+![Jenkins builds history](../preuves/jenkins/01-builds-history.png)
 
 | Build | Started (CET) | Result | Duration | Cause / notes |
 |---|---|---|---|---|
@@ -45,7 +45,7 @@ current 8-stage pipeline: `Backend Tests` passed (1 test, JaCoCo
 report), the SonarQube server configuration was injected correctly,
 but `SonarQube Analysis` failed with `Not authorized` (invalid token
 stored in Jenkins), so Quality Gate / Package / Frontend / Docker
-stages were skipped. Capture: `preuves-jenkins/03-build7-failure.png`.
+stages were skipped. Capture: `../preuves/jenkins/03-build7-failure.png`.
 
 ## 3. Build #6 — first successful run (detail)
 
@@ -54,7 +54,7 @@ Started 07/12/2026 20:52:28 by user `mohammed chahbani`, duration
 
 ### Capture 2 — build #6 console (stages)
 
-![Jenkins build 6 console](preuves-jenkins/02-build6-console.png)
+![Jenkins build 6 console](../preuves/jenkins/02-build6-console.png)
 
 Stages executed (that run used the Jenkinsfile version then on GitHub):
 
@@ -111,7 +111,7 @@ Captured on 08/12/2026 from http://localhost:8080, job `Devops pipeline`.
 
 ### Build history
 
-![Jenkins UI build history](preuves-jenkins/03-jenkins-ui-history.png)
+![Jenkins UI build history](../preuves/jenkins/03-jenkins-ui-history.png)
 
 *Builds #1–#7: #6 is the last successful/stable build. #7 (08/12, 10:29)
 ran the extended pipeline: Backend Tests passed, then SonarQube Analysis
@@ -121,7 +121,7 @@ Quality Gate and the following stages were skipped.*
 
 ### Build #6 — stage view
 
-![Jenkins UI build 6 stages](preuves-jenkins/04-jenkins-ui-build.png)
+![Jenkins UI build 6 stages](../preuves/jenkins/04-jenkins-ui-build.png)
 
 *All stages green: Checkout SCM, Checkout, Backend Build & Test (2 min 32 s),
 Frontend Build, Post Actions. Total 2 min 39 s.*

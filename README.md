@@ -7,17 +7,20 @@ Angular frontend), tracked as regular files in this repository.
 ## Structure
 
 ```
-Jenkinsfile                        # canonical CI pipeline (repo root, incl. Docker build/push stages)
+Jenkinsfile                        # canonical CI pipeline (tests, SonarQube, package, Docker build/push)
 docker-compose.yml                 # SonarQube / Prometheus / Alertmanager / Grafana
 docker-compose.app.yml             # Atelier Docker: Spring backend (Dockerfile) + MySQL 8.4
-RAPPORT_ATELIER_DOCKER.md          # atelier report (+ preuves-docker/ terminal captures)
-preuves-docker/                    # PNG/text captures: docker ps, MySQL tables, CRUD, images
 .env.example                       # env-var template (copy values, never commit secrets)
-prometheus/  alertmanager/         # monitoring configuration
-scripts/check-tools.sh             # local Git/Java/Maven check (requires Java >= 17)
 DevOps-AppGestionDesProjets/
 ├── backend/                       # Spring Boot (pom.xml, mvnw, src/, Dockerfile)
 └── frontend/                      # Angular (package.json, src/)
+k8s/                               # Kind cluster config + MySQL / backend manifests (WIP)
+prometheus/  alertmanager/         # monitoring configuration
+scripts/                           # check-tools.sh, k8s-up.sh, k8s-down.sh
+docs/
+├── atelier6-sonarqube.md          # SonarQube + Jenkins setup steps
+├── rapports/                      # atelier reports (Docker, Jenkins, SonarQube), .md + .pdf
+└── preuves/{docker,jenkins,sonarqube}/   # PNG/text captures referenced by the reports
 ```
 
 ## Backend (Spring Boot)
@@ -71,7 +74,7 @@ Host ports default to **3307** (MySQL) and **8081** (backend) because 3306
 override with `MYSQL_HOST_PORT` / `BACKEND_HOST_PORT`. Inter-container
 traffic is unaffected: the backend reaches MySQL at `mysql:3306` on the
 compose network. Full walkthrough, troubleshooting and screenshots:
-[`RAPPORT_ATELIER_DOCKER.md`](RAPPORT_ATELIER_DOCKER.md).
+[`docs/rapports/RAPPORT_ATELIER_DOCKER.md`](docs/rapports/RAPPORT_ATELIER_DOCKER.md).
 
 ## CI / monitoring
 
@@ -82,7 +85,7 @@ compose network. Full walkthrough, troubleshooting and screenshots:
   the backend jar, frontend build when `npm` is available, then Docker
   image build and push to Docker Hub as `<username>/devops-backend`
   (credential `dockerhub-credentials` = Docker Hub access token; see
-  `RAPPORT_ATELIER_DOCKER.md`).
+  `docs/rapports/RAPPORT_ATELIER_DOCKER.md`).
 - **Tools stack:** `docker compose up` starts SonarQube (:9000),
   Prometheus (:9090), Alertmanager (:9093) and Grafana (:3000,
   password via `GRAFANA_ADMIN_PASSWORD`, see `.env.example`).

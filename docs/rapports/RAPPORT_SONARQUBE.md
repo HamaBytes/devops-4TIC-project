@@ -2,8 +2,8 @@
 
 SonarQube local server analysed the Spring Boot backend of this
 repository (Atelier 6). Measures below were re-read from the SonarQube
-API on 08/12/2026. Captures are in `preuves-sonarqube/` (PNG + text).
-Detailed setup steps: `docs/atelier6-sonarqube.md`.
+API on 08/12/2026. Captures are in `../preuves/sonarqube/` (PNG + text).
+Detailed setup steps: `../atelier6-sonarqube.md`.
 
 ## 1. Server & project
 
@@ -30,7 +30,7 @@ lets the build continue.
 
 ### Capture 1 — Quality Gate + measures (API)
 
-![SonarQube quality gate and measures](preuves-sonarqube/01-quality-gate-measures.png)
+![SonarQube quality gate and measures](../preuves/sonarqube/01-quality-gate-measures.png)
 
 ## 3. Measures (project overview)
 
@@ -56,7 +56,7 @@ Coverage path: the `pom.xml` configures JaCoCo (0.8.12) to generate
 
 ### Capture 2 — issues list (API)
 
-![SonarQube issues](preuves-sonarqube/02-issues.png)
+![SonarQube issues](../preuves/sonarqube/02-issues.png)
 
 | Severity | Type | Rule | Location | Message |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ be a separate commit followed by a new analysis.
 
 ## 5. Jenkins ↔ SonarQube integration
 
-Already in place (see `docs/atelier6-sonarqube.md`):
+Already in place (see `../atelier6-sonarqube.md`):
 
 - `pom.xml`: `sonar.projectKey=devops-4tic-project`,
   `sonar.projectName=DevOps-AppGestionDesProjets`,
@@ -104,7 +104,7 @@ analysis of 07/12/2026 21:32.
 
 ### Project dashboard
 
-![SonarQube dashboard](preuves-sonarqube/03-sonar-dashboard.png)
+![SonarQube dashboard](../preuves/sonarqube/03-sonar-dashboard.png)
 
 *Quality Gate **Passed**. Overall code: Bugs 3 (Reliability C),
 Vulnerabilities 0 (A), Security Hotspots 4 (0 % reviewed), Code Smells 1
@@ -113,7 +113,7 @@ lines.*
 
 ### Issues
 
-![SonarQube issues](preuves-sonarqube/04-sonar-issues.png)
+![SonarQube issues](../preuves/sonarqube/04-sonar-issues.png)
 
 *4 open issues (40 min effort): 3 Major bugs "NullPointerException could
 be thrown" (`EquipeServiceImpl` L57 and L65, `ProjetDetailleServiceImpl`
@@ -122,7 +122,7 @@ case" (`BackendApplicationTests` L10).*
 
 ### Quality Gate definition
 
-![SonarQube quality gate](preuves-sonarqube/05-sonar-qualitygate.png)
+![SonarQube quality gate](../preuves/sonarqube/05-sonar-qualitygate.png)
 
 *Default gate "Sonar way". Conditions on new code: coverage ≥ 80 %,
 duplicated lines ≤ 3 %, maintainability/reliability/security ratings A,
