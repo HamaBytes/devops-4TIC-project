@@ -1,0 +1,76 @@
+# Spring Boot backend (Kubernetes equivalent of the "backend" service
+# in docker-compose.app.yml).
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  # 2 replicas: the backend is stateless, Kubernetes balances traffic
+  # between the pods and restarts a pod if it crashes.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: devops-backend:1.0
+          # Image is loaded into the Kind node (kind load docker-image),
+          # it is not pulled from a registry.
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              # "mysql" = the Service above, resolved by cluster DNS.
+              value: "jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+            # Dedicated app user created by MySQL (MYSQL_USER in mysql.yaml).
+            # Using remote root would fail: recent mysql:8.4 images only
+            # create root@localhost (socket auth), no root@'%' account.
+            - name: SPRING_DATASOURCE_USERNAME
+              value: appuser
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: app-password
+            - name: SERVER_PORT
+              value: "8080"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+# NodePort 30080, published on the host as localhost:18081 by Kind
+# (see kind-config.yaml; 8081 is kept for the docker-compose.app.yml stack).
+# Test with: curl http://localhost:18081/actuator/health
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  type: NodePort
+  selector:
+    app: backend
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080

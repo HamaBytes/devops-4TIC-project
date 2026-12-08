@@ -1,0 +1,19 @@
+# Kind cluster configuration: 1 control-plane node running in Docker.
+# extraPortMappings expose the NodePort services on the host:
+#   backend  30080 -> localhost:18081
+#   mysql    30306 -> localhost:13307
+# (8081/3307 are deliberately NOT used: the docker-compose.app.yml stack
+# already publishes the same app on those ports, so both stacks can run
+# at the same time during the demo.)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: devops
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 18081
+        protocol: TCP
+      - containerPort: 30306
+        hostPort: 13307
+        protocol: TCP

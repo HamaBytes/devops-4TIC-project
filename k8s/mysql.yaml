@@ -1,0 +1,99 @@
+# MySQL database for the backend (Kubernetes equivalent of the "mysql"
+# service in docker-compose.app.yml).
+---
+# Secret: root password "root" (local development only!)
+# base64 of "root" = cm9vdA==
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysql-secret
+  labels:
+    app: mysql
+type: Opaque
+data:
+  root-password: cm9vdA==
+  # Dedicated application user (NOT remote root): the backend connects
+  # with this account. Created by the mysql image from MYSQL_USER /
+  # MYSQL_PASSWORD below, with full privileges on the MYSQL_DATABASE.
+  app-password: cm9vdA==
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  labels:
+    app: mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          # Image is loaded into the Kind node (kind load docker-image),
+          # it is not pulled from a registry.
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              value: test_db
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: root-password
+            - name: MYSQL_USER
+              value: appuser
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: app-password
+          # TCP probe instead of mysqladmin: recent mysql:8.4 images
+          # create root@localhost with socket auth only, so a password
+          # ping fails even when the server is healthy.
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+      volumes:
+        # emptyDir: demo only, data is lost if the pod is deleted.
+        # For real persistence use a PersistentVolumeClaim.
+        - name: mysql-data
+          emptyDir: {}
+---
+# NodePort 30306, published on the host as localhost:13307 by Kind
+# (see kind-config.yaml). Inside the cluster it is also reachable
+# as mysql:3306, like the compose service name "mysql".
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  labels:
+    app: mysql
+spec:
+  type: NodePort
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
+      nodePort: 30306
